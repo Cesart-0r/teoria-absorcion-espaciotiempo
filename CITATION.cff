@@ -12,3 +12,6 @@ keywords:
   - flujo gravitatorio
   - simulación
 license: CC-BY-4.0
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25009702"
