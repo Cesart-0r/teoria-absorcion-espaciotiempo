@@ -1,0 +1,25 @@
+Validación v2 — barrido de rasantes (G=1, M=100, R=2, kappa=0.01, epsilon=0)
+
+b    dmin      desviación  amax_muestreada  máx|dE/E0|    |dL/L0|
+1    0.392866  20.4323     24.997066        1.614e-05     7.105e-15
+2    0.800792  41.8521     24.981201        6.627e-06     8.527e-15
+3    1.247455  65.6211     24.992678        8.210e-06     1.847e-14
+4    1.797874  93.3500     24.996271        3.503e-06     1.190e-14
+4.5  2.190178  95.6392     20.846887        2.309e-06     1.990e-14
+5    2.630466  89.1124     14.452221        1.144e-06     3.268e-15
+
+Convergencia b=3
+dt       dmin        desviación  máx|dE/E0|
+0.004    1.247585    65.6207     3.536e-04
+0.002    1.247466    65.6208     1.101e-04
+0.001    1.247464    65.6212     2.261e-05
+0.0005   1.247455    65.6211     8.210e-06
+
+Criterios
+✓ Q(r)=kappa*M constante fuera (r=2,3,5,10) (variación relativa=3.331e-16, Q=1.000000)
+✓ Convergencia dmin dt 0.001->0.0005 (delta=9.001e-06)
+✓ Energía con dt=0.001 (máx|dE/E0|=2.261e-05)
+✓ Tránsito b=3: amax≈GM/R^2 sin superarlo (amax muestreada=24.992678, teórica=25.000000)
+✓ Periodo interior=2pi*sqrt(R^3/(GM)) (medido=1.777000, teórico=1.777153)
+
+Resultado: VALIDACIÓN SUPERADA

@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Simulador v2 — Absorción del espacio-tiempo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #eef2f5;
+        --panel: #ffffff;
+        --panel-2: #e7edf1;
+        --ink: #15222e;
+        --ink-soft: #4b5d6c;
+        --line: #ccd7de;
+        --accent: #0b7d8c;
+        --accent-ink: #ffffff;
+        --accent-soft: #d9eef1;
+        --warn: #b3540a;
+        --ok: #157347;
+        --bad: #b02a30;
+        --canvas-bg: #0d1622;
+        --shadow: 0 1px 3px rgba(21,34,46,.10), 0 8px 24px rgba(21,34,46,.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a1119;
+          --panel: #111c28;
+          --panel-2: #16242f;
+          --ink: #e8f0f5;
+          --ink-soft: #9db2c1;
+          --line: #26394a;
+          --accent: #2fb7c9;
+          --accent-ink: #06222a;
+          --accent-soft: #12333d;
+          --warn: #e08a3c;
+          --ok: #4cc38a;
+          --bad: #f0767c;
+          --canvas-bg: #0d1622;
+          --shadow: 0 1px 3px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace; }
+      main { max-width: 1240px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      header.hero { margin-bottom: 18px; }
+      header.hero h1 {
+        font-size: clamp(1.55rem, 4.5vw, 2.4rem);
+        line-height: 1.12; margin: 0 0 8px; font-weight: 800; letter-spacing: -.01em;
+      }
+      header.hero p.lede { margin: 0; color: var(--ink-soft); max-width: 68ch; font-size: 1.02rem; }
+      .postulate {
+        margin-top: 14px; background: var(--panel); border: 1px solid var(--line);
+        border-radius: 12px; padding: 12px 16px; box-shadow: var(--shadow);
+        font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .92rem;
+        overflow-wrap: anywhere;
+      }
+      .postulate b { color: var(--accent); font-weight: 600; }
+
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+      @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+
+      .card {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 16px;
+      }
+      .card h2 { font-size: 1.05rem; margin: 0 0 10px; font-weight: 700; }
+      .card h3 { font-size: .95rem; margin: 16px 0 8px; font-weight: 700; }
+      .card h3:first-child { margin-top: 0; }
+
+      .canvas-wrap { position: relative; }
+      canvas#sim {
+        display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 72vh;
+        background: var(--canvas-bg); border-radius: 10px;
+      }
+      .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; color: var(--ink-soft); font-size: .85rem; }
+      .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+      .legend .lg-body::before { background: #e8a33d; }
+      .legend .lg-test::before { background: #57d7e8; }
+      .legend .lg-flow::before { background: #7fa8c9; }
+      .legend .lg-ring::before { background: transparent; border: 2px dashed #5b7d99; border-radius: 50%; width: 8px; height: 8px; }
+      .status-line { margin-top: 8px; font-size: .9rem; color: var(--ink-soft); min-height: 1.4em; }
+      .status-line b { color: var(--warn); }
+
+      .btn {
+        appearance: none; border: 1px solid var(--line); background: var(--panel-2);
+        color: var(--ink); border-radius: 9px; padding: 8px 12px; font: inherit;
+        font-size: .9rem; font-weight: 600; cursor: pointer; min-height: 2.5rem;
+      }
+      .btn:hover { border-color: var(--accent); }
+      .btn:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .preset-grid .btn { text-align: left; font-weight: 500; }
+      .preset-grid .btn b { display: block; font-weight: 700; font-size: .92rem; }
+      .preset-grid .btn small { color: var(--ink-soft); font-weight: 400; }
+
+      .field { margin-top: 12px; }
+      .field label { display: flex; justify-content: space-between; font-size: .88rem; font-weight: 600; margin-bottom: 4px; }
+      .field label output { font-family: "IBM Plex Mono", monospace; font-weight: 600; color: var(--accent); }
+      .field input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 2rem; }
+      .field select {
+        width: 100%; font: inherit; font-size: .92rem; padding: 6px 8px;
+        border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink);
+      }
+      .field-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+      dl.telemetry { display: grid; grid-template-columns: 1fr auto; gap: 5px 12px; margin: 0; font-size: .9rem; }
+      dl.telemetry dt { color: var(--ink-soft); }
+      dl.telemetry dd { margin: 0; font-family: "IBM Plex Mono", monospace; font-weight: 500; text-align: right; white-space: nowrap; }
+      dl.telemetry dd.hl { color: var(--accent); font-weight: 600; }
+
+      section.below { margin-top: 16px; }
+      .eq-list { font-family: "IBM Plex Mono", monospace; font-size: .88rem; display: grid; gap: 6px; }
+      .eq-list div { background: var(--panel-2); border-radius: 8px; padding: 8px 12px; overflow-wrap: anywhere; }
+      .note { color: var(--ink-soft); font-size: .92rem; }
+      .honest {
+        border: 1px solid var(--warn); border-radius: 10px; padding: 12px 14px;
+        font-size: .93rem; margin-top: 14px;
+      }
+      .honest b { color: var(--warn); }
+
+      table.results { width: 100%; border-collapse: collapse; font-size: .85rem; margin: 6px 0 4px; }
+      table.results th, table.results td {
+        padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--line);
+        font-family: "IBM Plex Mono", monospace; white-space: nowrap;
+      }
+      table.results th { font-family: "Archivo", sans-serif; font-weight: 600; color: var(--ink-soft); font-size: .8rem; }
+      table.results th:first-child, table.results td:first-child { text-align: left; }
+      .pass { color: var(--ok); font-weight: 700; }
+      .fail { color: var(--bad); font-weight: 700; }
+      ul.criteria { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: .93rem; }
+      ul.criteria li { display: flex; gap: 8px; align-items: baseline; }
+      ul.criteria .mark { font-weight: 800; width: 1.2em; flex: none; text-align: center; }
+      #validation-output { margin-top: 12px; }
+      .val-empty { color: var(--ink-soft); font-size: .92rem; }
+      @media (max-width: 560px) {
+        table.results { font-size: .72rem; }
+        table.results th, table.results td { padding: 5px 3px; }
+        .preset-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="hero">
+        <h1>Simulador v2 — la masa absorbe espacio</h1>
+        <p class="lede">
+          Reformulación consensuada (v2) de la Teoría de la Absorción del Espacio-Tiempo:
+          la masa absorbe espacio y esa absorción genera el flujo que curva las trayectorias.
+          Este simulador implementa exactamente esas ecuaciones —sin suavizado oculto— y las
+          somete a la prueba más exigente disponible: el barrido de rasantes con tránsito por
+          el interior de una esfera uniforme, donde existe comparación analítica.
+        </p>
+        <div class="postulate">
+          <b>Postulado:</b> ∂<sub>t</sub>σ + ∇·(σ<b>v</b>) = −κρ<sub>m</sub> &nbsp;·&nbsp;
+          <b>Cierre:</b> <b>g</b> = −∇Φ, u = √(−2Φ), <b>v</b> = u·<b>g</b>/|<b>g</b>| &nbsp;·&nbsp;
+          G = 1, M = 100, R = 2, κ = 0.01 &nbsp;·&nbsp; a<sub>max</sub> teórica = GM/R² = 25
+        </div>
+      </header>
+
+      <div class="layout">
+        <section class="card">
+          <h2>Simulación en vivo</h2>
+          <div class="canvas-wrap">
+            <canvas id="sim" width="720" height="720" aria-label="Canvas de la simulación: cuerpo central, flujo de espacio entrante y trayectoria de la partícula de prueba"></canvas>
+          </div>
+          <div class="legend">
+            <span class="lg-body">Esfera uniforme (M = 100, R = 2)</span>
+            <span class="lg-test">Partícula de prueba</span>
+            <span class="lg-flow">Partículas de flujo absorbidas</span>
+            <span class="lg-ring">Anillos exteriores: Q(r) = κM</span>
+          </div>
+          <p class="status-line" id="status-line">Listo. Elige un preset o ajusta b y v.</p>
+        </section>
+
+        <div>
+          <section class="card">
+            <h3>Presets</h3>
+            <div class="preset-grid">
+              <button class="btn" id="preset-transit"><b>Tránsito interior</b><small>b = 3, v = 5 · cruza la esfera</small></button>
+              <button class="btn" id="preset-graze"><b>Rasante exterior</b><small>b = 4.5, v = 5 · no entra</small></button>
+              <button class="btn" id="preset-orbit"><b>Órbita circular</b><small>r = 6, v = √(GM/r)</small></button>
+              <button class="btn" id="preset-interior"><b>Oscilación interior</b><small>desde (1.8, 0) en reposo</small></button>
+              <button class="btn" id="preset-three" style="grid-column: 1 / -1;"><b>Tres cuerpos — exploratorio</b><small>Regularización geométrica explícita ε = 0.05 · sin comparación analítica</small></button>
+            </div>
+
+            <h3>Controles</h3>
+            <div class="field">
+              <label for="in-b">Parámetro de impacto b <output id="out-b">3.0</output></label>
+              <input type="range" id="in-b" min="0" max="6" step="0.1" value="3" />
+            </div>
+            <div class="field">
+              <label for="in-v">Velocidad inicial v <output id="out-v">5.0</output></label>
+              <input type="range" id="in-v" min="2" max="8" step="0.1" value="5" />
+            </div>
+            <div class="field-2col">
+              <div class="field">
+                <label for="in-dt">Paso Δt (Verlet)</label>
+                <select id="in-dt">
+                  <option value="0.004">0.004</option>
+                  <option value="0.002">0.002</option>
+                  <option value="0.001" selected>0.001</option>
+                  <option value="0.0005">0.0005</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="in-speed">Velocidad ×</label>
+                <select id="in-speed">
+                  <option value="0.25">0.25×</option>
+                  <option value="0.5">0.5×</option>
+                  <option value="1" selected>1×</option>
+                  <option value="2">2×</option>
+                  <option value="4">4×</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <div class="btn-row">
+                <button class="btn primary" id="btn-pause">Pausar</button>
+                <button class="btn" id="btn-restart">Reiniciar</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="btn-row">
+                <button class="btn active" id="btn-flow" aria-pressed="true">Flujo: visible</button>
+                <button class="btn" id="btn-solid" aria-pressed="false">Superficie sólida: no</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" style="margin-top:16px;">
+            <h3>Telemetría medida</h3>
+            <dl class="telemetry">
+              <dt>Tiempo t</dt><dd id="t-t">0.000</dd>
+              <dt>Distancia r</dt><dd id="t-r">—</dd>
+              <dt>Distancia mínima d<sub>min</sub></dt><dd id="t-dmin">—</dd>
+              <dt>|a| actual</dt><dd id="t-a">—</dd>
+              <dt>a<sub>max</sub> muestreada</dt><dd id="t-amax">—</dd>
+              <dt>a<sub>max</sub> teórica (GM/R²)</dt><dd class="hl">25</dd>
+              <dt>Rapidez del flujo u(r)</dt><dd id="t-u">—</dd>
+              <dt>Densidad espacial σ(r)</dt><dd id="t-sigma">—</dd>
+              <dt>Flujo Q(r) = 4πr²σu</dt><dd id="t-q">—</dd>
+              <dt>κM (objetivo exterior)</dt><dd class="hl">1.000</dd>
+              <dt>Deriva máx. de energía |ΔE/E₀|</dt><dd id="t-driftE">—</dd>
+              <dt>Deriva de momento angular ΔL/L₀</dt><dd id="t-driftL">—</dd>
+            </dl>
+            <p class="note" id="telemetry-note">Todos los valores se calculan de la integración en curso; ninguno es texto fijo.</p>
+          </section>
+        </div>
+      </div>
+
+      <section class="card below">
+        <h2>Validación por simulación</h2>
+        <p class="note" style="margin-top:0;">
+          La prueba principal no es tres cuerpos: es el <b>barrido de rasantes con tránsito</b>
+          (b = 1 … 5, v = 5, Δt = 0.0005, ε = 0), porque ahí el modelo tiene consecuencias
+          analíticas exactas con las que comparar: periapsis y desviación keplerianas en las
+          trayectorias exteriores, a<sub>max</sub> = GM/R² en las que entran, constancia de
+          Q(r) = κM fuera de la esfera, convergencia al refinar Δt y periodo interior
+          2π√(R³/GM) del oscilador armónico interno.
+        </p>
+        <button class="btn primary" id="btn-validate">Ejecutar validación completa</button>
+        <div id="validation-output">
+          <p class="val-empty">Aún no ejecutada en esta sesión. La validación corre íntegramente en tu navegador, con el mismo integrador que ves arriba.</p>
+        </div>
+        <div class="honest">
+          <b>Alcance honesto:</b> esta validación comprueba la <b>consistencia interna y numérica</b>
+          del modelo —que el código integra las ecuaciones postuladas y reproduce sus consecuencias
+          analíticas—. <b>No demuestra por sí sola la existencia física de σ ni de la absorción de
+          espacio</b>: eso requeriría una predicción contrastable frente a datos reales. El simulador
+          tampoco afirma equivalencia alguna con la relatividad general.
+        </div>
+      </section>
+
+      <section class="card below">
+        <h2>Las ecuaciones que integra el código (ε = 0, sin suavizado)</h2>
+        <div class="eq-list">
+          <div>a(r) = −GM·<b>r</b>/r³ &nbsp;si r ≥ R &nbsp;&nbsp;·&nbsp;&nbsp; a(r) = −GM·<b>r</b>/R³ &nbsp;si r &lt; R &nbsp;(interior armónico, continuo en r = R)</div>
+          <div>Φ(r) = −GM/r &nbsp;si r ≥ R &nbsp;&nbsp;·&nbsp;&nbsp; Φ(r) = −(GM/2R)·(3 − r²/R²) &nbsp;si r &lt; R</div>
+          <div>u(r) = √(−2Φ) &nbsp;·&nbsp; σ(r) = σ<sub>R</sub>(R/r)<sup>3/2</sup> fuera &nbsp;·&nbsp; σ(r) = σ<sub>R</sub>(r/R)·√[2R²/(3R² − r²)] dentro</div>
+          <div>σ<sub>R</sub> = κ√M / (4π√(2G)·R<sup>3/2</sup>) &nbsp;·&nbsp; Q(r) = 4πr²σu = κM = 1 para todo r ≥ R &nbsp;·&nbsp; Q(r) = κM(r/R)³ dentro</div>
+          <div>Integrador: Velocity-Verlet real (símplectico, 2.º orden), Δt seleccionable. En el modo de un cuerpo no hay ningún ε: la regularidad interior viene del postulado, no de un truco numérico.</div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+      /* ============ Constantes del modelo consensuado v2 ============ */
+      var G = 1, M = 100, R = 2, KAPPA = 0.01;
+      var AMAX_THEORY = G * M / (R * R);               /* 25 */
+      var KM = KAPPA * M;                              /* 1 */
+      var SIGMA_R = KAPPA * Math.sqrt(M) / (4 * Math.PI * Math.sqrt(2 * G) * Math.pow(R, 1.5));
+
+      /* ============ Física exacta por tramos (ε = 0) ============ */
+      function phiOf(r) {
+        if (r >= R) return -G * M / r;
+        return -(G * M / (2 * R)) * (3 - (r * r) / (R * R));
+      }
+      function accelOf(x, y, out) {
+        var r2 = x * x + y * y, r = Math.sqrt(r2);
+        var k;
+        if (r >= R) k = -G * M / (r2 * r);
+        else k = -G * M / (R * R * R);
+        out.x = k * x; out.y = k * y;
+        return out;
+      }
+      function uOf(r) { return Math.sqrt(Math.max(0, -2 * phiOf(r))); }
+      function sigmaOf(r) {
+        if (r >= R) return SIGMA_R * Math.pow(R / r, 1.5);
+        if (r <= 1e-12) return 0;
+        return SIGMA_R * (r / R) * Math.sqrt(2 * R * R / (3 * R * R - r * r));
+      }
+      function qOf(r) { return 4 * Math.PI * r * r * sigmaOf(r) * uOf(r); }
+
+      /* ============ Estado de la simulación principal ============ */
+      var canvas = document.getElementById("sim");
+      var ctx = canvas.getContext("2d");
+      var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+      var sim = {
+        mode: "single",           /* 'single' | 'three' */
+        preset: "transit",
+        running: true,
+        impacted: false,
+        showFlow: true,
+        solid: false,
+        dt: 0.001,
+        speed: 1,
+        t: 0,
+        x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0,
+        trail: [],
+        dmin: Infinity, amaxSampled: 0,
+        E0: 0, L0: 0, maxDriftE: 0, maxDriftL: 0,
+        bodies: [], bodyTrails: [],
+        E0three: 0, maxDriftEthree: 0
+      };
+      var tmpA = { x: 0, y: 0 };
+
+      function energySingle(x, y, vx, vy) {
+        var r = Math.hypot(x, y);
+        return 0.5 * (vx * vx + vy * vy) + phiOf(r);
+      }
+      function angMom(x, y, vx, vy) { return x * vy - y * vx; }
+
+      function resetSingle(kind, b, v) {
+        sim.mode = "single"; sim.preset = kind;
+        sim.t = 0; sim.trail = []; sim.dmin = Infinity;
+        sim.amaxSampled = 0; sim.maxDriftE = 0; sim.maxDriftL = 0; sim.impacted = false;
+        if (kind === "orbit") {
+          sim.x = 6; sim.y = 0; sim.vx = 0; sim.vy = Math.sqrt(G * M / 6);
+        } else if (kind === "interior") {
+          sim.x = 1.8; sim.y = 0; sim.vx = 0; sim.vy = 0;
+        } else { /* transit / graze : flyby desde (-18, b) */
+          sim.x = -18; sim.y = b; sim.vx = v; sim.vy = 0;
+        }
+        accelOf(sim.x, sim.y, tmpA); sim.ax = tmpA.x; sim.ay = tmpA.y;
+        sim.E0 = energySingle(sim.x, sim.y, sim.vx, sim.vy);
+        sim.L0 = angMom(sim.x, sim.y, sim.vx, sim.vy);
+        sim.dmin = Math.hypot(sim.x, sim.y);
+        sim.trail.push({ x: sim.x, y: sim.y });
+        setStatus("");
+      }
+
+      var EPS3 = 0.05; /* regularización geométrica explícita, solo tres cuerpos */
+      function accelThree(bodies) {
+        var i, j;
+        for (i = 0; i < bodies.length; i++) { bodies[i].ax = 0; bodies[i].ay = 0; }
+        for (i = 0; i < bodies.length; i++) {
+          for (j = i + 1; j < bodies.length; j++) {
+            var dx = bodies[j].x - bodies[i].x, dy = bodies[j].y - bodies[i].y;
+            var d2 = dx * dx + dy * dy + EPS3 * EPS3;
+            var inv = 1 / (d2 * Math.sqrt(d2));
+            var si = G * bodies[j].m * inv, sj = G * bodies[i].m * inv;
+            bodies[i].ax += dx * si; bodies[i].ay += dy * si;
+            bodies[j].ax -= dx * sj; bodies[j].ay -= dy * sj;
+          }
+        }
+      }
+      function energyThree(bodies) {
+        var E = 0, i, j;
+        for (i = 0; i < bodies.length; i++) E += 0.5 * bodies[i].m * (bodies[i].vx * bodies[i].vx + bodies[i].vy * bodies[i].vy);
+        for (i = 0; i < bodies.length; i++) for (j = i + 1; j < bodies.length; j++) {
+          var dx = bodies[j].x - bodies[i].x, dy = bodies[j].y - bodies[i].y;
+          E += -G * bodies[i].m * bodies[j].m / Math.sqrt(dx * dx + dy * dy + EPS3 * EPS3);
+        }
+        return E;
+      }
+      function resetThree() {
+        sim.mode = "three"; sim.preset = "three";
+        sim.t = 0; sim.maxDriftEthree = 0; sim.impacted = false;
+        var m = 30, rad = 5, vt = 1.55, bodies = [], trails = [], i;
+        for (i = 0; i < 3; i++) {
+          var th = Math.PI / 2 + i * 2 * Math.PI / 3;
+          bodies.push({
+            x: rad * Math.cos(th), y: rad * Math.sin(th),
+            vx: -vt * Math.sin(th), vy: vt * Math.cos(th),
+            ax: 0, ay: 0, m: m
+          });
+          trails.push([]);
+        }
+        sim.bodies = bodies; sim.bodyTrails = trails;
+        accelThree(sim.bodies);
+        sim.E0three = energyThree(sim.bodies);
+        setStatus("Modo exploratorio: tres cuerpos con ε = 0.05 declarado. Sin comparación analítica: sirve para explorar el caos, no para validar.");
+      }
+
+      /* ============ Paso Velocity-Verlet ============ */
+      function stepSingle(dt) {
+        var a0x = sim.ax, a0y = sim.ay;
+        sim.x += sim.vx * dt + 0.5 * a0x * dt * dt;
+        sim.y += sim.vy * dt + 0.5 * a0y * dt * dt;
+        accelOf(sim.x, sim.y, tmpA);
+        sim.vx += 0.5 * (a0x + tmpA.x) * dt;
+        sim.vy += 0.5 * (a0y + tmpA.y) * dt;
+        sim.ax = tmpA.x; sim.ay = tmpA.y;
+        sim.t += dt;
+        var r = Math.hypot(sim.x, sim.y);
+        if (r < sim.dmin) sim.dmin = r;
+        var amag = Math.hypot(sim.ax, sim.ay);
+        if (amag > sim.amaxSampled) sim.amaxSampled = amag;
+        var E = energySingle(sim.x, sim.y, sim.vx, sim.vy);
+        var dE = Math.abs(E - sim.E0) / Math.max(1e-12, Math.abs(sim.E0));
+        if (dE > sim.maxDriftE) sim.maxDriftE = dE;
+        var L = angMom(sim.x, sim.y, sim.vx, sim.vy);
+        var dL = Math.abs(sim.L0) > 1e-9 ? Math.abs(L - sim.L0) / Math.abs(sim.L0) : Math.abs(L - sim.L0);
+        if (dL > sim.maxDriftL) sim.maxDriftL = dL;
+        if (sim.solid && r <= R && sim.preset !== "interior") {
+          var s = R / r; sim.x *= s; sim.y *= s; sim.vx = 0; sim.vy = 0;
+          sim.impacted = true; sim.running = false;
+          document.getElementById("btn-pause").textContent = "Reanudar";
+          setStatus("<b>Impacto:</b> la superficie sólida ha detenido la partícula en r = R. Desactívala para ver el tránsito interior.");
+        }
+      }
+      function stepThree(dt) {
+        var i, b;
+        for (i = 0; i < sim.bodies.length; i++) {
+          b = sim.bodies[i];
+          b.x += b.vx * dt + 0.5 * b.ax * dt * dt;
+          b.y += b.vy * dt + 0.5 * b.ay * dt * dt;
+          b.pax = b.ax; b.pay = b.ay;
+        }
+        accelThree(sim.bodies);
+        for (i = 0; i < sim.bodies.length; i++) {
+          b = sim.bodies[i];
+          b.vx += 0.5 * (b.pax + b.ax) * dt;
+          b.vy += 0.5 * (b.pay + b.ay) * dt;
+        }
+        sim.t += dt;
+        var E = energyThree(sim.bodies);
+        var dE = Math.abs(E - sim.E0three) / Math.max(1e-12, Math.abs(sim.E0three));
+        if (dE > sim.maxDriftEthree) sim.maxDriftEthree = dE;
+      }
+
+      /* ============ Partículas de flujo (visualización del postulado) ============ */
+      var flowP = [];
+      function spawnFlow(p, anywhere) {
+        var th = Math.random() * 2 * Math.PI;
+        var rr = anywhere ? 2.2 + Math.random() * 16 : 15 + Math.random() * 4;
+        p.x = rr * Math.cos(th); p.y = rr * Math.sin(th);
+        return p;
+      }
+      for (var fi = 0; fi < 150; fi++) flowP.push(spawnFlow({}, true));
+      function updateFlow(dtReal) {
+        for (var i = 0; i < flowP.length; i++) {
+          var p = flowP[i], r = Math.hypot(p.x, p.y);
+          if (r <= R + 0.05) { spawnFlow(p, false); continue; }
+          var sp = uOf(r) * 0.55 * dtReal;   /* rapidez visual ∝ u(r), dirección = g/|g| */
+          p.x += (-p.x / r) * sp; p.y += (-p.y / r) * sp;
+        }
+      }
+
+      /* ============ Dibujo ============ */
+      function fitCanvas() {
+        var rect = canvas.getBoundingClientRect();
+        var dpr = window.devicePixelRatio || 1;
+        var side = Math.max(280, Math.floor(rect.width));
+        canvas.width = side * dpr; canvas.height = side * dpr;
+      }
+      function draw() {
+        var W = canvas.width, H = canvas.height;
+        var scale = (W / 2) / 20.5;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#0d1622"; ctx.fillRect(0, 0, W, H);
+        function X(x) { return W / 2 + x * scale; }
+        function Y(y) { return H / 2 - y * scale; }
+
+        /* anillos Q = κM (solo fuera, r ≥ R) */
+        ctx.save();
+        ctx.strokeStyle = "rgba(120,160,190,0.4)"; ctx.setLineDash([5, 6]); ctx.lineWidth = 1;
+        [3, 5, 10].forEach(function (rr) {
+          ctx.beginPath(); ctx.arc(X(0), Y(0), rr * scale, 0, 2 * Math.PI); ctx.stroke();
+        });
+        ctx.setLineDash([]);
+        ctx.fillStyle = "rgba(150,185,210,0.75)";
+        ctx.font = (11 * (window.devicePixelRatio || 1)) + "px 'IBM Plex Mono', monospace";
+        ctx.fillText("Q = κM", X(10) - 30 * (window.devicePixelRatio || 1), Y(10) - 6);
+        ctx.restore();
+
+        /* flujo entrante absorbido */
+        if (sim.showFlow && sim.mode === "single") {
+          ctx.fillStyle = "rgba(127,168,201,0.8)";
+          for (var i = 0; i < flowP.length; i++) {
+            ctx.beginPath(); ctx.arc(X(flowP[i].x), Y(flowP[i].y), Math.max(1.1, scale * 0.045), 0, 2 * Math.PI); ctx.fill();
+          }
+        }
+
+        if (sim.mode === "single") {
+          /* cuerpo: esfera uniforme, interior visible */
+          var grad = ctx.createRadialGradient(X(0), Y(0), 0, X(0), Y(0), R * scale);
+          grad.addColorStop(0, "#8a5a17"); grad.addColorStop(0.75, "#c07f22"); grad.addColorStop(1, "#e8a33d");
+          ctx.beginPath(); ctx.arc(X(0), Y(0), R * scale, 0, 2 * Math.PI);
+          ctx.fillStyle = grad; ctx.fill();
+          ctx.strokeStyle = "rgba(255,210,130,0.9)"; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.font = "600 " + (11 * (window.devicePixelRatio || 1)) + "px 'IBM Plex Mono', monospace";
+          ctx.textAlign = "center";
+          if (R * scale >= 34) {
+            ctx.fillStyle = "rgba(20,12,0,0.75)";
+            ctx.fillText("M = 100", X(0), Y(0) + 4);
+          } else {
+            ctx.fillStyle = "rgba(232,163,61,0.9)";
+            ctx.fillText("M = 100", X(0), Y(0) - R * scale - 6);
+          }
+          ctx.textAlign = "left";
+
+          /* trayectoria */
+          if (sim.trail.length > 1) {
+            ctx.beginPath();
+            ctx.moveTo(X(sim.trail[0].x), Y(sim.trail[0].y));
+            for (var j = 1; j < sim.trail.length; j++) ctx.lineTo(X(sim.trail[j].x), Y(sim.trail[j].y));
+            ctx.strokeStyle = "rgba(87,215,232,0.55)"; ctx.lineWidth = 1.6; ctx.stroke();
+          }
+          /* partícula de prueba */
+          ctx.beginPath(); ctx.arc(X(sim.x), Y(sim.y), Math.max(3, scale * 0.14), 0, 2 * Math.PI);
+          ctx.fillStyle = "#57d7e8"; ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.2; ctx.stroke();
+        } else {
+          var cols = ["#57d7e8", "#e8a33d", "#b48ce8"];
+          for (var bi = 0; bi < sim.bodies.length; bi++) {
+            var tr = sim.bodyTrails[bi];
+            if (tr.length > 1) {
+              ctx.beginPath(); ctx.moveTo(X(tr[0].x), Y(tr[0].y));
+              for (var tj = 1; tj < tr.length; tj++) ctx.lineTo(X(tr[tj].x), Y(tr[tj].y));
+              ctx.strokeStyle = cols[bi] + "88"; ctx.lineWidth = 1.4; ctx.stroke();
+            }
+            ctx.beginPath(); ctx.arc(X(sim.bodies[bi].x), Y(sim.bodies[bi].y), Math.max(3.5, scale * 0.22), 0, 2 * Math.PI);
+            ctx.fillStyle = cols[bi]; ctx.fill();
+          }
+        }
+      }
+
+      /* ============ Telemetría ============ */
+      function fmt(x, d) { return (x === null || x === undefined || !isFinite(x)) ? "—" : x.toFixed(d); }
+      function fmtSci(x) {
+        if (!isFinite(x)) return "—";
+        if (x === 0) return "0";
+        return x.toExponential(2);
+      }
+      function updateTelemetry() {
+        document.getElementById("t-t").textContent = fmt(sim.t, 3);
+        if (sim.mode === "single") {
+          var r = Math.hypot(sim.x, sim.y);
+          document.getElementById("t-r").textContent = fmt(r, 3);
+          document.getElementById("t-dmin").textContent = fmt(sim.dmin, 3);
+          document.getElementById("t-a").textContent = fmt(Math.hypot(sim.ax, sim.ay), 3);
+          document.getElementById("t-amax").textContent = fmt(sim.amaxSampled, 3);
+          document.getElementById("t-u").textContent = fmt(uOf(r), 3);
+          document.getElementById("t-sigma").textContent = fmtSci(sigmaOf(r));
+          document.getElementById("t-q").textContent = fmt(qOf(r), 4);
+          document.getElementById("t-driftE").textContent = fmtSci(sim.maxDriftE);
+          document.getElementById("t-driftL").textContent = Math.abs(sim.L0) > 1e-9 ? fmtSci(sim.maxDriftL) : fmt(sim.maxDriftL, 4) + " (abs., L₀=0)";
+          document.getElementById("telemetry-note").textContent =
+            (r >= R ? "Fuera de la esfera: Q(r) debe permanecer = κM = 1 y σ ∝ r^−3/2." :
+                     "Dentro de la esfera: Q(r) = κM(r/R)³ — solo se absorbe la masa encerrada — y a crece linealmente desde 0.") +
+            " Todos los valores se calculan de la integración en curso; ninguno es texto fijo.";
+        } else {
+          ["t-r", "t-dmin", "t-a", "t-amax", "t-u", "t-sigma", "t-q", "t-driftL"].forEach(function (id) {
+            document.getElementById(id).textContent = "—";
+          });
+          document.getElementById("t-driftE").textContent = fmtSci(sim.maxDriftEthree);
+          document.getElementById("telemetry-note").textContent =
+            "Modo tres cuerpos (exploratorio, ε = 0.05): solo se mide la deriva de la energía total del sistema. σ, Q y a_max teórica no aplican a este modo.";
+        }
+      }
+      function setStatus(html) { document.getElementById("status-line").innerHTML = html; }
+
+      /* ============ Bucle principal ============ */
+      var lastTs = null, trailCounter = 0;
+      function frame(ts) {
+        if (lastTs === null) lastTs = ts;
+        var realDt = Math.min(0.05, (ts - lastTs) / 1000); lastTs = ts;
+        if (sim.running) {
+          var simTime = realDt * sim.speed;
+          var steps = Math.min(4000, Math.round(simTime / sim.dt));
+          var i;
+          if (sim.mode === "single") {
+            for (i = 0; i < steps; i++) { stepSingle(sim.dt); if (sim.impacted) break; }
+            trailCounter += steps;
+            if (trailCounter >= 2) {
+              sim.trail.push({ x: sim.x, y: sim.y });
+              if (sim.trail.length > 4000) sim.trail.shift();
+              trailCounter = 0;
+            }
+          } else {
+            for (i = 0; i < steps; i++) stepThree(sim.dt);
+            trailCounter += steps;
+            if (trailCounter >= 2) {
+              for (var bi = 0; bi < sim.bodies.length; bi++) {
+                sim.bodyTrails[bi].push({ x: sim.bodies[bi].x, y: sim.bodies[bi].y });
+                if (sim.bodyTrails[bi].length > 2500) sim.bodyTrails[bi].shift();
+              }
+              trailCounter = 0;
+            }
+          }
+          if (sim.showFlow && sim.mode === "single") updateFlow(realDt * sim.speed);
+        }
+        draw();
+        updateTelemetry();
+        requestAnimationFrame(frame);
+      }
+
+      /* ============ Controles ============ */
+      var inB = document.getElementById("in-b"), inV = document.getElementById("in-v");
+      var outB = document.getElementById("out-b"), outV = document.getElementById("out-v");
+      function currentBV() { return { b: parseFloat(inB.value), v: parseFloat(inV.value) }; }
+      inB.addEventListener("input", function () { outB.textContent = parseFloat(inB.value).toFixed(1); });
+      inV.addEventListener("input", function () { outV.textContent = parseFloat(inV.value).toFixed(1); });
+      inB.addEventListener("change", function () { var p = currentBV(); resetSingle("transit", p.b, p.v); });
+      inV.addEventListener("change", function () { var p = currentBV(); resetSingle("transit", p.b, p.v); });
+
+      document.getElementById("in-dt").addEventListener("change", function (e) {
+        sim.dt = parseFloat(e.target.value);
+        if (sim.mode === "single") { accelOf(sim.x, sim.y, tmpA); sim.ax = tmpA.x; sim.ay = tmpA.y; }
+      });
+      document.getElementById("in-speed").addEventListener("change", function (e) { sim.speed = parseFloat(e.target.value); });
+
+      var btnPause = document.getElementById("btn-pause");
+      btnPause.addEventListener("click", function () {
+        sim.running = !sim.running;
+        btnPause.textContent = sim.running ? "Pausar" : "Reanudar";
+      });
+      document.getElementById("btn-restart").addEventListener("click", function () {
+        restartCurrent();
+        if (!sim.running) { sim.running = true; btnPause.textContent = "Pausar"; }
+      });
+      function restartCurrent() {
+        var p = currentBV();
+        if (sim.preset === "three") resetThree();
+        else if (sim.preset === "orbit") resetSingle("orbit");
+        else if (sim.preset === "interior") resetSingle("interior");
+        else if (sim.preset === "graze") resetSingle("graze", 4.5, p.v);
+        else resetSingle("transit", p.b, p.v);
+      }
+
+      var btnFlow = document.getElementById("btn-flow");
+      btnFlow.addEventListener("click", function () {
+        sim.showFlow = !sim.showFlow;
+        btnFlow.textContent = sim.showFlow ? "Flujo: visible" : "Flujo: oculto";
+        btnFlow.classList.toggle("active", sim.showFlow);
+        btnFlow.setAttribute("aria-pressed", String(sim.showFlow));
+      });
+      var btnSolid = document.getElementById("btn-solid");
+      btnSolid.addEventListener("click", function () {
+        sim.solid = !sim.solid;
+        btnSolid.textContent = sim.solid ? "Superficie sólida: sí" : "Superficie sólida: no";
+        btnSolid.classList.toggle("active", sim.solid);
+        btnSolid.setAttribute("aria-pressed", String(sim.solid));
+      });
+
+      function setFlybySliders(b, v) {
+        inB.value = b; inV.value = v;
+        outB.textContent = b.toFixed(1); outV.textContent = v.toFixed(1);
+      }
+      document.getElementById("preset-transit").addEventListener("click", function () { setFlybySliders(3, 5); resetSingle("transit", 3, 5); resumeIfPaused(); });
+      document.getElementById("preset-graze").addEventListener("click", function () { setFlybySliders(4.5, 5); resetSingle("graze", 4.5, 5); resumeIfPaused(); });
+      document.getElementById("preset-orbit").addEventListener("click", function () { resetSingle("orbit"); resumeIfPaused(); });
+      document.getElementById("preset-interior").addEventListener("click", function () { resetSingle("interior"); resumeIfPaused(); });
+      document.getElementById("preset-three").addEventListener("click", function () { resetThree(); resumeIfPaused(); });
+      function resumeIfPaused() { if (!sim.running) { sim.running = true; btnPause.textContent = "Pausar"; } }
+
+      /* ============ Validación (mismo integrador, estado independiente) ============ */
+      function runFlyby(b, v0, dt) {
+        /* Lanzamiento desde x = −60 y medición hasta r > 90: la desviación se
+           compara con la asintótica kepleriana 2·arcsin(1/e), así que hay que
+           medir lejos del cuerpo, no al salir del encuadre. */
+        var x = -60, y = b, vx = v0, vy = 0, a = { x: 0, y: 0 };
+        accelOf(x, y, a);
+        var E0 = energySingle(x, y, vx, vy), L0 = angMom(x, y, vx, vy);
+        var dmin = Math.hypot(x, y), amax = Math.hypot(a.x, a.y), maxDrift = 0, t = 0;
+        var maxSteps = Math.ceil(120 / dt), i;
+        for (i = 0; i < maxSteps; i++) {
+          var a0x = a.x, a0y = a.y;
+          x += vx * dt + 0.5 * a0x * dt * dt;
+          y += vy * dt + 0.5 * a0y * dt * dt;
+          accelOf(x, y, a);
+          vx += 0.5 * (a0x + a.x) * dt;
+          vy += 0.5 * (a0y + a.y) * dt;
+          t += dt;
+          var r = Math.hypot(x, y);
+          if (r < dmin) dmin = r;
+          var am = Math.hypot(a.x, a.y); if (am > amax) amax = am;
+          var E = energySingle(x, y, vx, vy);
+          var dE = Math.abs(E - E0) / Math.abs(E0); if (dE > maxDrift) maxDrift = dE;
+          if (r > 90 && (x * vx + y * vy) > 0) break;
+        }
+        var cosang = Math.max(-1, Math.min(1, vx / Math.hypot(vx, vy)));
+        var deflection = Math.acos(cosang) * 180 / Math.PI;
+        /* analítico kepleriano desde las condiciones iniciales reales */
+        var r0 = Math.hypot(-60, b), Eorb = 0.5 * v0 * v0 + phiOf(r0), Labs = Math.abs(b * v0);
+        var ecc = Math.sqrt(Math.max(0, 1 + 2 * Eorb * Labs * Labs / (G * M * G * M)));
+        var rp = (Labs * Labs / (G * M)) / (1 + ecc);
+        var deflAnalytic = ecc > 1 ? 2 * Math.asin(1 / ecc) * 180 / Math.PI : null;
+        return { b: b, dmin: dmin, deflection: deflection, amax: amax, maxDrift: maxDrift, entered: dmin < R, rpAnalytic: rp, deflAnalytic: deflAnalytic };
+      }
+      function runInteriorPeriod(dt) {
+        var x = 1.8, y = 0, vx = 0, vy = 0, a = { x: 0, y: 0 };
+        accelOf(x, y, a);
+        var t = 0, prevSign = 1, crossings = [], maxSteps = Math.ceil(8 / dt), i;
+        for (i = 0; i < maxSteps && crossings.length < 2; i++) {
+          var a0x = a.x, a0y = a.y;
+          x += vx * dt + 0.5 * a0x * dt * dt;
+          y += vy * dt + 0.5 * a0y * dt * dt;
+          accelOf(x, y, a);
+          vx += 0.5 * (a0x + a.x) * dt;
+          vy += 0.5 * (a0y + a.y) * dt;
+          t += dt;
+          if (prevSign > 0 && x <= 0 && vx < 0) crossings.push(t);
+          prevSign = x > 0 ? 1 : (x < 0 ? -1 : prevSign);
+        }
+        return crossings.length === 2 ? (crossings[1] - crossings[0]) : NaN;
+      }
+
+      document.getElementById("btn-validate").addEventListener("click", function () {
+        var out = document.getElementById("validation-output");
+        out.innerHTML = "<p class='val-empty'>Ejecutando… (barrido + convergencia + Q + periodo, Δt hasta 0.0005)</p>";
+        setTimeout(function () {
+          var criteria = [];
+          function crit(ok, text) { criteria.push({ ok: !!ok, text: text }); }
+
+          /* 1 · Barrido de rasantes */
+          var bs = [1, 2, 3, 4, 4.5, 5], sweep = bs.map(function (b) { return runFlyby(b, 5, 0.0005); });
+          var amaxOK = sweep.every(function (s) { return s.amax <= AMAX_THEORY * 1.001; });
+          crit(amaxOK, "a_max muestreada ≤ a_max teórica = 25 en todo el barrido (la cota sale del postulado, no de un tope en el código: aquí no hay ningún min(·)).");
+          var driftOK = sweep.every(function (s) { return s.maxDrift < 1e-3; });
+          crit(driftOK, "Deriva de energía máx. |ΔE/E₀| < 10⁻³ en todo el barrido con Velocity-Verlet a Δt = 0.0005.");
+          var ext = sweep.filter(function (s) { return !s.entered; });
+          var rpOK = ext.every(function (s) { return Math.abs(s.dmin - s.rpAnalytic) / s.rpAnalytic < 0.01; });
+          crit(rpOK && ext.length > 0, "Periapsis numérica vs. analítica kepleriana (error < 1%) en las trayectorias que no entran: b = " + ext.map(function (s) { return s.b; }).join(", ") + ".");
+          var deflOK = ext.every(function (s) { return s.deflAnalytic === null || Math.abs(s.deflection - s.deflAnalytic) / s.deflAnalytic < 0.02; });
+          crit(deflOK && ext.length > 0, "Desviación numérica vs. analítica 2·arcsin(1/e) (error < 2%) en las trayectorias exteriores.");
+          var transit = sweep.filter(function (s) { return s.entered; });
+          crit(transit.length > 0, "Hay trayectorias de tránsito real (b = " + transit.map(function (s) { return s.b; }).join(", ") + " con d_min < R): atraviesan el interior armónico y salen, sin colisión simulada ni absorción impuesta.");
+
+          var sweepRows = sweep.map(function (s) {
+            var okRow = s.amax <= AMAX_THEORY * 1.001 && s.maxDrift < 1e-3 && (!s.entered ? Math.abs(s.dmin - s.rpAnalytic) / s.rpAnalytic < 0.01 : true);
+            return "<tr><td>" + s.b.toFixed(1) + (s.entered ? " · entra" : "") + "</td><td>" + s.dmin.toFixed(3) + "</td><td>" +
+              s.deflection.toFixed(2) + "°</td><td>" + s.amax.toFixed(2) + "</td><td>" + s.maxDrift.toExponential(1) +
+              "</td><td class='" + (okRow ? "pass" : "fail") + "'>" + (okRow ? "✓" : "✗") + "</td></tr>";
+          }).join("");
+
+          /* 2 · Convergencia en Δt */
+          var dts = [0.004, 0.002, 0.001, 0.0005];
+          var conv = dts.map(function (dt) { var r = runFlyby(3, 5, dt); return { dt: dt, dmin: r.dmin, drift: r.maxDrift }; });
+          var dminSpread = (Math.max.apply(null, conv.map(function (c) { return c.dmin; })) - Math.min.apply(null, conv.map(function (c) { return c.dmin; }))) / conv[conv.length - 1].dmin;
+          crit(dminSpread < 0.005, "Convergencia: la dispersión de d_min entre Δt = 0.004 y Δt = 0.0005 es " + (dminSpread * 100).toFixed(3) + "% (< 0.5%). El resultado no depende del paso: no hay suavizado escondido en la discretización.");
+          var convRows = conv.map(function (c) {
+            return "<tr><td>" + c.dt.toFixed(4) + "</td><td>" + c.dmin.toFixed(4) + "</td><td>" + c.drift.toExponential(1) + "</td></tr>";
+          }).join("");
+
+          /* 3 · Constancia de Q(r) = κM fuera */
+          var qRadii = [2, 3, 5, 10];
+          var qVals = qRadii.map(function (r) { return { r: r, q: qOf(r) }; });
+          var qErr = Math.max.apply(null, qVals.map(function (v) { return Math.abs(v.q - KM) / KM; }));
+          crit(qErr < 1e-9, "Q(r) = 4πr²σu = κM = 1 constante para r = 2, 3, 5, 10 (error relativo máx. " + qErr.toExponential(1) + "): el flujo total absorbido es el mismo a través de cualquier esfera exterior, como exige el postulado.");
+          var qRows = qVals.map(function (v) {
+            return "<tr><td>" + v.r + "</td><td>" + sigmaOf(v.r).toExponential(3) + "</td><td>" + uOf(v.r).toFixed(3) + "</td><td>" + v.q.toFixed(6) + "</td></tr>";
+          }).join("");
+
+          /* 4 · Periodo interior */
+          var Ttheory = 2 * Math.PI * Math.sqrt(R * R * R / (G * M));
+          var Tmeas = runInteriorPeriod(0.0005);
+          var tErr = Math.abs(Tmeas - Ttheory) / Ttheory;
+          crit(isFinite(Tmeas) && tErr < 0.01, "Periodo interior medido " + Tmeas.toFixed(4) + " vs. teórico 2π√(R³/GM) = " + Ttheory.toFixed(4) + " (error " + (tErr * 100).toFixed(2) + "% < 1%): el interior es el oscilador armónico que predice la v2.");
+
+          var passed = criteria.filter(function (c) { return c.ok; }).length;
+          var html = "";
+          html += "<h3 style='margin-top:14px;'>1 · Barrido de rasantes (v = 5, Δt = 0.0005, ε = 0)</h3>";
+          html += "<p class='note' style='margin:0 0 4px;'>Lanzadas desde x = −60 y seguidas hasta r &gt; 90, para medir la desviación asintótica comparable con la fórmula kepleriana.</p>";
+          html += "<table class='results'><thead><tr><th>b</th><th>d_min</th><th>desviación</th><th>a_max muest.</th><th>máx |ΔE/E₀|</th><th></th></tr></thead><tbody>" + sweepRows + "</tbody></table>";
+          html += "<h3>2 · Convergencia (b = 3, v = 5)</h3>";
+          html += "<table class='results'><thead><tr><th>Δt</th><th>d_min</th><th>máx |ΔE/E₀|</th></tr></thead><tbody>" + convRows + "</tbody></table>";
+          html += "<h3>3 · Flujo absorbido Q(r) en el exterior</h3>";
+          html += "<table class='results'><thead><tr><th>r</th><th>σ(r)</th><th>u(r)</th><th>Q(r)</th></tr></thead><tbody>" + qRows + "</tbody></table>";
+          html += "<h3>4 · Criterios</h3><ul class='criteria'>";
+          criteria.forEach(function (c) {
+            html += "<li><span class='mark " + (c.ok ? "pass" : "fail") + "'>" + (c.ok ? "✓" : "✗") + "</span><span>" + c.text + "</span></li>";
+          });
+          html += "</ul>";
+          html += "<p style='margin-top:12px;'><b>Resultado: " + passed + " de " + criteria.length + " criterios superados.</b> " +
+            (passed === criteria.length
+              ? "El código integra fielmente el modelo v2 y reproduce sus consecuencias analíticas donde existen."
+              : "Hay criterios no superados: el modelo o su integración no se comportan como predice la v2.") + "</p>";
+          out.innerHTML = html;
+        }, 30);
+      });
+
+      /* ============ Arranque ============ */
+      fitCanvas();
+      window.addEventListener("resize", fitCanvas);
+      resetSingle("transit", 3, 5);
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
