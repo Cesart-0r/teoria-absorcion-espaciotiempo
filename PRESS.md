@@ -6,7 +6,7 @@
 
 ![Space flowing into matter](imagen-teoria-simple.png)
 
-**9 December 2026** — Why do objects fall? The usual answer is that mass attracts mass. theoretical physicist César Ortega proposes a different picture: **mass absorbs space**. Think of a bathtub drain, or a hole in a fish tank: the water flows toward the opening and carries everything nearby with it. In this model, a massive body does something similar to space itself. As space flows into matter, objects are carried with that flow. That movement is gravity.
+Why do objects fall? The usual answer is that mass attracts mass. theoretical physicist César Ortega proposes a different picture: **mass absorbs space**. Think of a bathtub drain, or a hole in a fish tank: the water flows toward the opening and carries everything nearby with it. In this model, a massive body does something similar to space itself. As space flows into matter, objects are carried with that flow. That movement is gravity.
 
 The heart of the theory fits in one formula:
 
@@ -42,7 +42,7 @@ Everything is open: the text can be shared with credit to the author, and the co
 
 ![El espacio fluyendo hacia la materia](imagen-teoria-simple.png)
 
-**9 de diciembre de 2026** — ¿Por qué caen los objetos? La respuesta habitual es que la masa atrae a la masa. el físico teórico César Ortega propone otra imagen: **la masa absorbe espacio**. Piensa en el sumidero de una bañera o en un agujero en una pecera: el agua fluye hacia la abertura y arrastra todo lo que tiene cerca. En este modelo, un cuerpo masivo hace algo parecido con el propio espacio. Al fluir el espacio hacia la materia, los objetos son arrastrados con ese flujo. Ese movimiento es la gravedad.
+¿Por qué caen los objetos? La respuesta habitual es que la masa atrae a la masa. el físico teórico César Ortega propone otra imagen: **la masa absorbe espacio**. Piensa en el sumidero de una bañera o en un agujero en una pecera: el agua fluye hacia la abertura y arrastra todo lo que tiene cerca. En este modelo, un cuerpo masivo hace algo parecido con el propio espacio. Al fluir el espacio hacia la materia, los objetos son arrastrados con ese flujo. Ese movimiento es la gravedad.
 
 El corazón de la teoría cabe en una fórmula:
 
