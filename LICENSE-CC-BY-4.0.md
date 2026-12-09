@@ -1,6 +1,6 @@
 # Creative Commons Attribution 4.0 International (CC BY 4.0)
 
-Copyright (c) 2026 Mark.
+Copyright (c) 2026 César Ortega.
 
 The thesis and documentation in this repository — including `tesis-v2.md`,
 `README.md`, `informe-validacion.md`, `CHANGELOG.md` and `NOTA-AUTORIA.md` —
@@ -14,7 +14,7 @@ You are free to:
 
 Under the following terms:
 
-- **Attribution** — You must give appropriate credit to Mark, provide a link
+- **Attribution** — You must give appropriate credit to César Ortega, provide a link
   to the license, and indicate if changes were made. You may do so in any
   reasonable manner, but not in any way that suggests the licensor endorses
   you or your use.

@@ -3,7 +3,8 @@ message: "Si usas este trabajo, cítalo como se indica."
 title: "Teoría de la Absorción del Espacio-Tiempo"
 abstract: "Formulación fenomenológica v2 en la que la masa absorbe espacio y genera un flujo entrante, con simulador y validación numérica reproducibles. Documentación CC BY 4.0; código MIT."
 authors:
-  - name: "Mark"
+  - family-names: "Ortega"
+    given-names: "César"
 version: "2.0.0"
 date-released: "2026-12-09"
 keywords:

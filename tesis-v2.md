@@ -2,7 +2,7 @@
 
 ## Reformulación rigurosa (v2): la masa absorbe espacio y genera el flujo
 
-**Autor de la teoría:** Mark  
+**Autor de la teoría:** César Ortega  
 **Versión:** 2.0.0  
 **Fecha:** 2026-12-09
 
