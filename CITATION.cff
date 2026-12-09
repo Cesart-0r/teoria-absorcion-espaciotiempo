@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "Si usas este trabajo, cítalo como se indica."
 title: "Teoría de la Absorción del Espacio-Tiempo"
-abstract: "Formulación fenomenológica v2 en la que la masa absorbe espacio y genera un flujo entrante, con simulador y validación numérica reproducibles."
+abstract: "Formulación fenomenológica v2 en la que la masa absorbe espacio y genera un flujo entrante, con simulador y validación numérica reproducibles. Documentación CC BY 4.0; código MIT."
 authors:
   - name: "Mark"
 version: "2.0.0"
@@ -11,6 +11,4 @@ keywords:
   - absorción de espacio
   - flujo gravitatorio
   - simulación
-license:
-  - CC-BY-4.0
-  - MIT
+license: CC-BY-4.0
