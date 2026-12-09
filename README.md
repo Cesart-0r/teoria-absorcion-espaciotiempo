@@ -1,5 +1,7 @@
 # Teoría de la Absorción del Espacio-Tiempo — Paquete v2
 
+**English version:** [README.en.md](README.en.md) · [thesis-v2.en.md](thesis-v2.en.md)
+
 **DOI:** [10.5281/zenodo.25009909](https://doi.org/10.5281/zenodo.25009909)  
 **Repositorio:** https://github.com/Cesart-0r/teoria-absorcion-espaciotiempo  
 **Simulador:** https://cesart-0r.github.io/teoria-absorcion-espaciotiempo/simulador/
