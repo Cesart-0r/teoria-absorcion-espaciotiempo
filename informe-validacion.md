@@ -1,7 +1,7 @@
 # Informe de validación — Simulador v2
 
 **Fecha:** 2026-12-09  
-**Versión:** 2.0.0
+**Versión:** 2.0.1
 
 ## Objetivo
 

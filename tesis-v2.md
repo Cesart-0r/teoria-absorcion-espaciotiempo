@@ -3,7 +3,7 @@
 ## Reformulación rigurosa (v2): la masa absorbe espacio y genera el flujo
 
 **Autor de la teoría:** César Ortega  
-**Versión:** 2.0.0  
+**Versión:** 2.0.1  
 **Fecha:** 2026-12-09
 
 **Estado del documento:** propuesta fenomenológica basada en el postulado original de absorción. No es una teoría establecida ni un sustituto demostrado de la relatividad general.

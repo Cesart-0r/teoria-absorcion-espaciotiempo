@@ -5,7 +5,7 @@ abstract: "Formulación fenomenológica v2 en la que la masa absorbe espacio y g
 authors:
   - family-names: "Ortega"
     given-names: "César"
-version: "2.0.0"
+version: "2.0.1"
 date-released: "2026-12-09"
 keywords:
   - gravedad
@@ -15,4 +15,4 @@ keywords:
 license: CC-BY-4.0
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.25009702"
+    value: "10.5281/zenodo.25009701"

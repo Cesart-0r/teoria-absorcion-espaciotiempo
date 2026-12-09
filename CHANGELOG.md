@@ -1,5 +1,9 @@
 # Registro de cambios
 
+## 2.0.1 — 2026-12-09
+
+- Corrección de autoría: el autor de la teoría es **César Ortega** (en la v2.0.0 se puso erróneamente «Mark»). Sin cambios en la formulación, el simulador ni la validación.
+
 ## 2.0.0 — 2026-12-09
 
 Reformulación rigurosa consensuada de la teoría. El fundamento se mantiene: la masa absorbe espacio y esa absorción genera el flujo.

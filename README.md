@@ -1,11 +1,11 @@
 # Teoría de la Absorción del Espacio-Tiempo — Paquete v2
 
-**DOI:** [10.5281/zenodo.25009702](https://doi.org/10.5281/zenodo.25009702)  
+**DOI:** [10.5281/zenodo.25009701](https://doi.org/10.5281/zenodo.25009701)  
 **Repositorio:** https://github.com/Cesart-0r/teoria-absorcion-espaciotiempo  
 **Simulador:** https://cesart-0r.github.io/teoria-absorcion-espaciotiempo/simulador/
 
 **Autor de la teoría:** César Ortega  
-**Versión:** 2.0.0  
+**Versión:** 2.0.1  
 **Fecha:** 2026-12-09
 
 ## Idea central
